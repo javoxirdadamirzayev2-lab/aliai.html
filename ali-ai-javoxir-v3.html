@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>ALI AI — JAVOXIR</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090d18;
+ color:#f4f7ff;
+ font-family:Arial,sans-serif
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1050px;margin:auto;padding:12px}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;background:#111a2b;
+ border:1px solid #293a55;border-radius:16px;
+ padding:16px;gap:10px
+}
+.logo{font-size:24px;font-weight:bold}
+.logo span{color:#67a5ff}
+.balance{background:#263653;color:#ffdc68;
+ padding:11px;border-radius:10px;font-weight:bold}
+nav{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:8px;margin:13px 0
+}
+nav button{
+ background:#111a2b;color:white;
+ border:1px solid #344762;
+ padding:13px 5px;border-radius:10px
+}
+nav button.active{background:#315fa3}
+.panel{
+ display:none;background:#111a2b;
+ border:1px solid #293a55;border-radius:16px;
+ padding:17px;min-height:65vh
+}
+.panel.active{display:block}
+h2{margin-top:0}
+input,textarea,select{
+ width:100%;padding:13px;margin:7px 0;
+ background:#0b1423;color:white;
+ border:1px solid #344762;border-radius:10px
+}
+textarea{min-height:100px;resize:vertical}
+.action{
+ width:100%;padding:13px;margin-top:8px;
+ background:linear-gradient(110deg,#397fe9,#7957db);
+ color:white;border:0;border-radius:10px;
+ font-weight:bold
+}
+.secondary{
+ background:#263953;color:white;
+ border:1px solid #476080;
+ padding:10px;border-radius:9px;margin:4px
+}
+.danger{background:#802d40}
+.good{background:#176b50}
+.messages{
+ height:350px;overflow:auto;
+ background:#0b1423;padding:10px;
+ border-radius:12px;margin:12px 0
+}
+.msg{
+ padding:12px;border-radius:10px;
+ margin:8px 0;white-space:pre-wrap;
+ line-height:1.5;overflow-wrap:anywhere
+}
+.user{background:#244d82;margin-left:12%}
+.ai{background:#1a2940;margin-right:8%}
+.note{color:#9eacc4;font-size:13px;line-height:1.5}
+.status{font-size:13px;margin-top:9px;color:#9eacc4}
+.card{
+ background:#0b1423;border:1px solid #293a55;
+ padding:13px;border-radius:12px;margin:9px 0
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hidden{display:none!important}
+.result img{width:100%;border-radius:12px;margin-top:10px}
+a.download{
+ display:block;text-align:center;padding:13px;
+ background:#176b50;color:white;
+ border-radius:10px;text-decoration:none;margin-top:10px
+}
+hr{border:0;border-top:1px solid #293a55;margin:18px 0}
+@media(max-width:600px){
+ nav{grid-template-columns:repeat(3,1fr)}
+ nav button{font-size:12px}
+ .grid{grid-template-columns:1fr}
+ .panel{padding:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">✦ ALI <span>AI</span></div>
+ <div>
+  <span id="who">Mehmon</span>
+  <div class="balance">⚡ <span id="credits">0</span></div>
+ </div>
+</header>
+
+<nav>
+ <button class="active" data-tab="chat">💬 Suhbat</button>
+ <button data-tab="search">🔎 Qidiruv</button>
+ <button data-tab="translate">🌐 Tarjimon</button>
+ <button data-tab="image">🎨 Rasm</button>
+ <button data-tab="words">📚 So‘z yodlash</button>
+ <button data-tab="reminders">⏰ Eslatma</button>
+ <button data-tab="notes">📝 Qaydlar</button>
+ <button data-tab="vip">🎁 Promo</button>
+ <button data-tab="account">👤 Akkaunt</button>
+ <button data-tab="api">🔑 API</button>
+ <button data-tab="admin">⚙ Admin</button>
+</nav>
+
+<!-- SUHBAT -->
+<section class="panel active" id="chat">
+ <h2>🤖 ALI AI suhbat</h2>
+ <div class="messages" id="messages">
+  <div class="msg ai">Assalomu alaykum! ALI AI yordamchingizga xush kelibsiz.</div>
+ </div>
+ <textarea id="chatText" placeholder="Savolingizni yozing..."></textarea>
+ <button class="action" id="sendChat">Yuborish ➤</button>
+ <div id="chatStatus" class="status"></div>
+</section>
+
+<!-- INTERNET QIDIRUV -->
+<section class="panel" id="search">
+ <h2>🔎 Internetdan qidirish</h2>
+ <p class="note">Savolingiz bo‘yicha internet manbalaridan ma’lumot izlang.</p>
+ <textarea id="searchText" placeholder="Nimani qidirmoqchisiz?"></textarea>
+ <button class="action" id="searchBtn">Internetdan qidirish</button>
+ <div id="searchResult" class="card result"></div>
+</section>
+
+<!-- TARJIMON -->
+<section class="panel" id="translate">
+ <h2>🌐 ALI AI tarjimon</h2>
+ <select id="fromLang">
+  <option value="auto">Tilni avtomatik aniqlash</option>
+  <option>O‘zbek</option>
+  <option>Rus</option>
+  <option>Ingliz</option>
+  <option>Arab</option>
+  <option>Turk</option>
+  <option>Nemis</option>
+  <option>Fransuz</option>
+  <option>Yapon</option>
+  <option>Koreys</option>
+ </select>
+ <select id="toLang">
+  <option>Ingliz</option>
+  <option>O‘zbek</option>
+  <option>Rus</option>
+  <option>Arab</option>
+  <option>Turk</option>
+  <option>Nemis</option>
+  <option>Fransuz</option>
+  <option>Yapon</option>
+  <option>Koreys</option>
+ </select>
+ <textarea id="translateText" placeholder="Tarjima qilinadigan matn..."></textarea>
+ <button class="action" id="translateBtn">Tarjima qilish</button>
+ <div id="translateResult" class="card"></div>
+ <button class="secondary" id="copyTranslation">Nusxalash</button>
+</section>
+
+<!-- RASM -->
+<section class="panel" id="image">
+ <h2>🎨 Rasm yaratish</h2>
+ <p class="note">Har bir muvaffaqiyatli rasm uchun 5 ⚡ sarflanadi. (Tavsifni ingliz tilida yozsangiz yanada aniqroq rasm chiqadi).</p>
+ <textarea id="imagePrompt" placeholder="Qanday rasm yaratilsin? Masalan: Cute cat in space..."></textarea>
+ <button class="action" id="makeImage">Rasm yaratish — 5 ⚡</button>
+ <div id="imageStatus" class="status"></div>
+ <div id="imageResult" class="result"></div>
+</section>
+
+<!-- SO'Z YODLASH -->
+<section class="panel" id="words">
+ <h2>📚 So‘z yodlash</h2>
+ <p class="note">Yangi so‘zlaringizni saqlang va keyin takrorlang.</p>
+ <input id="wordInput" placeholder="So‘z">
+ <input id="wordMeaning" placeholder="Tarjimasi yoki ma'nosi">
+ <button class="action" id="addWord">So‘zni saqlash</button>
+ <hr>
+ <div class="card">
+  <h3>Yodlash mashqi</h3>
+  <div id="quizWord">Hali so‘z qo‘shilmagan.</div>
+  <input id="quizAnswer" placeholder="Javobingiz">
+  <button class="action" id="checkWord">Tekshirish</button>
+  <button class="secondary" id="nextWord">Keyingi so‘z</button>
+  <div id="quizStatus" class="status"></div>
+ </div>
+ <h3>Saqlangan so‘zlar</h3>
+ <div id="wordList"></div>
+</section>
+
+<!-- ESLATMALAR -->
+<section class="panel" id="reminders">
+ <h2>⏰ Eslatmalar</h2>
+ <p class="note">Sana va vaqtni belgilang. Brauzer ochiq bo‘lsa, eslatma vaqtida bildirishnoma chiqariladi.</p>
+ <input id="reminderTitle" placeholder="Eslatma nomi">
+ <input id="reminderDate" type="date">
+ <input id="reminderTime" type="time">
+ <button class="action" id="addReminder">Eslatma yaratish</button>
+ <button class="secondary" id="allowNotifications">Bildirishnomalarga ruxsat berish</button>
+ <div id="reminderStatus" class="status"></div>
+ <hr>
+ <h3>Mening eslatmalarim</h3>
+ <div id="reminderList"></div>
+</section>
+
+<!-- QAYDLAR -->
+<section class="panel" id="notes">
+ <h2>📝 Qaydlar daftarim</h2>
+ <input id="noteTitle" placeholder="Qayd sarlavhasi">
+ <textarea id="noteText" placeholder="Qaydlaringizni yozing..."></textarea>
+ <button class="action" id="saveNote">Qaydni saqlash</button>
+ <div id="noteStatus" class="status"></div>
+ <hr>
+ <h3>Saqlangan qaydlar</h3>
+ <div id="noteList"></div>
+</section>
+
+<!-- PROMO -->
+<section class="panel" id="vip">
+ <h2>🎁 Promo kod</h2>
+ <input id="promoInput" placeholder="PROMO KOD">
+ <button class="action" id="activatePromo">Faollashtirish</button>
+ <div id="promoStatus" class="status"></div>
+</section>
+
+<!-- AKKAUNT -->
+<section class="panel" id="account">
+ <h2>👤 Akkaunt</h2>
+ <div id="signedOut" class="grid">
+  <div class="card">
+   <h3>Ro‘yxatdan o‘tish</h3>
+   <input id="regName" placeholder="Ismingiz">
+   <input id="regEmail" type="email" placeholder="Email">
+   <input id="regPass" type="password" placeholder="Parol (kamida 6 belgi)">
+   <button class="action" id="register">Akkaunt yaratish</button>
+  </div>
+  <div class="card">
+   <h3>Kirish</h3>
+   <input id="loginEmail" type="email" placeholder="Email">
+   <input id="loginPass" type="password" placeholder="Parol">
+   <button class="action" id="login">Kirish</button>
+  </div>
+ </div>
+ <div id="signedIn" class="hidden card">
+  <h3 id="profileName"></h3>
+  <p id="profileEmail"></p>
+  <p>Balans: <span id="profileCredits"></span> ⚡</p>
+  <button class="secondary" id="logout">Akkauntdan chiqish</button>
+  <button class="secondary danger" id="deleteMyAccount">Akkauntni butunlay o‘chirish</button>
+ </div>
+ <div id="accountStatus" class="status"></div>
+</section>
+
+<!-- API -->
+<section class="panel" id="api">
+ <h2>🔑 API sozlamalari</h2>
+ <p class="note">Pollinations API kalitini kiriting (ixtiyoriy — rasm yaratish kalitsiz ham ishlaydi, kalit ulasangiz tezroq ishlaydi).</p>
+ <input id="apiKey" type="password" placeholder="API kaliti">
+ <button class="action" id="saveApi">API ulash</button>
+ <div id="apiStatus" class="status"></div>
+ <p class="note">
+  API kalitini olish:
+  <a href="https://enter.pollinations.ai/" target="_blank" rel="noopener">Pollinations</a>
+ </p>
+</section>
+
+<!-- ADMIN -->
+<section class="panel" id="admin">
+ <h2>⚙ Admin panel</h2>
+ <input id="adminPin" type="password" placeholder="Admin kodi">
+ <button class="action" id="adminLogin">Admin sifatida kirish</button>
+ <div id="adminArea" class="hidden">
+  <h3>Foydalanuvchilar</h3>
+  <div id="usersList"></div>
+  <hr>
+  <h3>Promo yaratish</h3>
+  <input id="newPromo" placeholder="Promo kodi">
+  <input id="promoAmount" type="number" placeholder="Bonus chaqmoq">
+  <input id="promoUses" type="number" placeholder="Ishlatish soni">
+  <button class="action" id="createPromo">Promo yaratish</button>
+  <div id="adminPromos"></div>
+  <button class="secondary danger" id="adminExit">Admin chiqish</button>
+ </div>
+ <div id="adminStatus" class="status"></div>
+</section>
+
+</div>
+
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const COST=5;
+const ADMIN_CODE='2012JAVOXIR';
+
+let apiKey=localStorage.getItem('ali_apikey_v3')||'';
+let busy=false;
+let currentUser=null;
+let adminOn=false;
+let editingNote=null;
+
+const read=(k,d)=>{
+ try{return JSON.parse(localStorage.getItem(k))??d}
+ catch{return d}
+};
+const write=(k,v)=>{
+ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+};
+
+let users=read('ali_users_v3',[]);
+let promos=read('ali_promos_v3',[]);
+let words=read('ali_words_v3',[]);
+let reminders=read('ali_reminders_v3',[]);
+let notes=read('ali_notes_v3',[]);
+let savedSession=read('ali_session_v3',null);
+if(savedSession && users.some(u=>u.id===savedSession)){
+ currentUser={id:savedSession};
+}
+
+function status(id,msg,error=false){
+ const el=$(id);
+ if(!el)return;
+ el.textContent=msg;
+ el.style.color=error?'#ff8585':'#9eacc4';
+}
+
+function activeUser(){
+ return currentUser?users.find(u=>u.id===currentUser.id):null;
+}
+
+function saveUsers(){write('ali_users_v3',users)}
+function saveWords(){write('ali_words_v3',words)}
+function saveReminders(){write('ali_reminders_v3',reminders)}
+function saveNotes(){write('ali_notes_v3',notes)}
+function savePromos(){write('ali_promos_v3',promos)}
+function saveSession(){write('ali_session_v3',currentUser?currentUser.id:null)}
+
+function refresh(){
+ let u=activeUser();
+ $('credits').textContent=u?u.credits:0;
+ $('who').textContent=u?u.name:'Mehmon';
+
+ $('signedOut').classList.toggle('hidden',!!u);
+ $('signedIn').classList.toggle('hidden',!u);
+
+ if(u){
+  $('profileName').textContent=u.name;
+  $('profileEmail').textContent=u.email;
+  $('profileCredits').textContent=u.credits;
+ }
+ if(apiKey){
+  status('apiStatus','API kaliti ulangan.');
+ }
+ renderWords();
+ renderReminders();
+ renderNotes();
+ if(adminOn)renderAdmin();
+}
+
+function switchTab(tab){
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.tab===tab);
+ });
+ document.querySelectorAll('.panel').forEach(p=>{
+  p.classList.toggle('active',p.id===tab);
+ });
+}
+
+document.querySelectorAll('nav button').forEach(b=>{
+ b.onclick=()=>switchTab(b.dataset.tab);
+});
+
+function spend(){
+ let u=activeUser();
+ if(!u){alert('Avval akkauntga kiring.');switchTab('account');return false}
+ if(u.blocked){alert('Akkauntingiz bloklangan.');return false}
+ if(u.credits<COST){alert('Chaqmoq yetarli emas.');return false}
+ u.credits-=COST;
+ saveUsers();
+ refresh();
+ return true;
+}
+
+function refund(){
+ let u=activeUser();
+ if(u){u.credits+=COST;saveUsers();refresh()}
+}
+
+async function hash(s){
+ if(window.crypto && crypto.subtle){
+  try{
+   let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }catch(e){}
+ }
+ let h=2166136261;
+ for(let i=0;i<s.length;i++){
+  h^=s.charCodeAt(i);
+  h=Math.imul(h,16777619);
+ }
+ return 'fb_'+(h>>>0).toString(16);
+}
+
+function requireApi(){
+ if(!apiKey){
+  alert('Avval API bo‘limidan API kalitini ulang.');
+  switchTab('api');
+  return false;
+ }
+ return true;
+}
+
+function addMessage(text,type='ai'){
+ let e=document.createElement('div');
+ e.className='msg '+type;
+ e.textContent=text;
+ $('messages').appendChild(e);
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+
+async function aiRequest(messages){
+ if(!requireApi())throw Error('API kaliti ulanmagan');
+ let r=await fetch('https://gen.pollinations.ai/v1/chat/completions',{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':'Bearer '+apiKey
+  },
+  body:JSON.stringify({
+   model:'openai',
+   messages
+  })
+ });
+ if(!r.ok)throw Error('API xatosi: '+r.status);
+ let d=await r.json();
+ let answer=d?.choices?.[0]?.message?.content;
+ if(!answer)throw Error('Javob olinmadi');
+ return answer;
+}
+
+// API
+$('saveApi').onclick=()=>{
+ let key=$('apiKey').value.trim();
+ if(!key){status('apiStatus','API kalitini kiriting.',true);return}
+ apiKey=key;
+ try{localStorage.setItem('ali_apikey_v3',key)}catch(e){}
+ $('apiKey').value='';
+ status('apiStatus','API kaliti saqlandi va ulandi.');
+};
+
+// CHAT
+$('sendChat').onclick=sendChat;
+
+async function sendChat(){
+ if(busy)return;
+ let m=$('chatText').value.trim();
+ if(!m)return;
+ if(!activeUser()){alert('Avval akkauntga kiring.');switchTab('account');return}
+ if(!requireApi())return;
+
+ busy=true;
+ $('sendChat').disabled=true;
+ addMessage(m,'user');
+ $('chatText').value='';
+ status('chatStatus','ALI AI javob tayyorlamoqda...');
+
+ try{
+  let history=[...$('messages').querySelectorAll('.msg')]
+   .slice(-14)
+   .map(e=>({
+    role:e.classList.contains('user')?'user':'assistant',
+    content:e.textContent
+   }));
+
+  let answer=await aiRequest([
+   {role:'system',content:'Sen ALI AI yordamchisisan. O‘zbek tilida tushunarli, aniq va foydali javob ber.'},
+   ...history
+  ]);
+
+  addMessage(answer);
+  status('chatStatus','Javob tayyor.');
+ }catch(e){
+  addMessage('Xatolik: '+e.message,'error');
+  status('chatStatus','Xatolik yuz berdi.',true);
+ }finally{
+  busy=false;
+  $('sendChat').disabled=false;
+ }
+}
+
+// INTERNET QIDIRUV
+$('searchBtn').onclick=async()=>{
+ let q=$('searchText').value.trim();
+ if(!q)return;
+ if(!requireApi())return;
+
+ $('searchBtn').disabled=true;
+ status('searchResult','Internetdan qidirilmoqda...');
+
+ try{
+  let answer=await aiRequest([
+   {role:'system',content:
+    'Sen internet qidiruv yordamchisisan. Savolga javob ber. Agar web qidiruv vositasi mavjud bo‘lmasa, buni ochiq ayt. Haqiqiy tekshirilmagan manbalarni o‘ylab topma. Kerak bo‘lsa foydalanuvchiga qidiruv havolalarini ber.'},
+   {role:'user',content:q}
+  ]);
+
+  $('searchResult').textContent=answer;
+
+  let link=document.createElement('a');
+  link.href='https://www.google.com/search?q='+encodeURIComponent(q);
+  link.target='_blank';
+  link.rel='noopener';
+  link.textContent='Google orqali qidiruv natijalarini ochish';
+  link.className='download';
+  $('searchResult').appendChild(link);
+
+ }catch(e){
+  status('searchResult','Xatolik: '+e.message,true);
+ }finally{
+  $('searchBtn').disabled=false;
+ }
+};
+
+// TARJIMA
+$('translateBtn').onclick=async()=>{
+ let text=$('translateText').value.trim();
+ if(!text)return;
+ if(!requireApi())return;
+
+ $('translateBtn').disabled=true;
+ $('translateResult').textContent='Tarjima qilinmoqda...';
+
+ try{
+  let answer=await aiRequest([
+   {role:'system',content:'Sen professional tarjimonsan. Faqat tarjima qilingan matnni qaytar. Ortiqcha izoh yozma.'},
+   {role:'user',content:
+    'Matnni '+$('fromLang').value+' tilidan '+$('toLang').value+' tiliga tarjima qil:\n'+text}
+  ]);
+  $('translateResult').textContent=answer;
+ }catch(e){
+  $('translateResult').textContent='Xatolik: '+e.message;
+ }finally{
+  $('translateBtn').disabled=false;
+ }
+};
+
+$('copyTranslation').onclick=()=>{
+ navigator.clipboard?.writeText($('translateResult').textContent)
+  .then(()=>alert('Nusxalandi.'))
+  .catch(()=>alert('Nusxalash amalga oshmadi.'));
+};
+
+// RASM YARATISH (YANGILANGAN VA BARQAROR)
+$('makeImage').onclick=async()=>{
+ if(busy)return;
+ let p=$('imagePrompt').value.trim();
+ if(!p){status('imageStatus','Rasm tavsifini yozing.',true);return}
+ if(!spend())return;
+
+ busy=true;
+ $('makeImage').disabled=true;
+ $('imageResult').replaceChildren();
+ status('imageStatus','🎨 Rasm yaratilmoqda (10-20 soniya kutishingiz mumkin)...');
+
+ try{
+  let seed=Math.floor(Math.random()*1000000);
+  let urls=[];
+  if(apiKey){
+   urls.push('https://gen.pollinations.ai/image/'+encodeURIComponent(p)+'?model=flux&width=768&height=1024&seed='+seed+'&nologo=true&key='+encodeURIComponent(apiKey));
+  }
+  urls.push('https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=768&height=1024&seed='+seed+'&nologo=true');
+
+  let loadedUrl=null;
+  let img=new Image();
+  img.alt=p;
+
+  for(let u of urls){
+   try{
+    await new Promise((resolve,reject)=>{
+     let timer=setTimeout(()=>reject(Error('Vaqt tugadi')),35000);
+     img.onload=()=>{clearTimeout(timer);resolve()};
+     img.onerror=()=>{clearTimeout(timer);reject(Error('Yuklanmadi'))};
+     img.src=u;
+    });
+    loadedUrl=u;
+    break;
+   }catch(err){}
+  }
+
+  if(!loadedUrl)throw Error('Rasm serveri javob bermadi. Internetni tekshiring yoki API kalit ulang.');
+
+  $('imageResult').appendChild(img);
+
+  let a=document.createElement('a');
+  a.href=loadedUrl;
+  a.target='_blank';
+  a.rel='noopener';
+  a.textContent='⬇️ Rasmni ochish / yuklab olish';
+  a.className='download';
+  $('imageResult').appendChild(a);
+
+  status('imageStatus','Rasm tayyor!');
+ }catch(e){
+  refund();
+  status('imageStatus',e.message+' Chaqmoq qaytarildi.',true);
+ }finally{
+  busy=false;
+  $('makeImage').disabled=false;
+ }
+};
+
+function genId(){
+ return (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+// SO'ZLAR
+$('addWord').onclick=()=>{
+ let word=$('wordInput').value.trim();
+ let meaning=$('wordMeaning').value.trim();
+
+ if(!word||!meaning)return;
+
+ words.push({
+  id:genId(),
+  word,meaning,
+  created:new Date().toISOString()
+ });
+
+ saveWords();
+ $('wordInput').value='';
+ $('wordMeaning').value='';
+ renderWords();
+};
+
+function renderWords(){
+ let box=$('wordList');
+ if(!box)return;
+ box.replaceChildren();
+
+ if(!words.length){
+  box.textContent='Hozircha so‘zlar yo‘q.';
+  $('quizWord').textContent='Hali so‘z qo‘shilmagan.';
+  return;
+ }
+
+ words.forEach(w=>{
+  let d=document.createElement('div');
+  d.className='card';
+
+  let t=document.createElement('b');
+  t.textContent=w.word+' — '+w.meaning;
+
+  let del=document.createElement('button');
+  del.className='secondary danger';
+  del.textContent='O‘chirish';
+  del.onclick=()=>{
+   words=words.filter(x=>x.id!==w.id);
+   saveWords();
+   renderWords();
+  };
+
+  d.append(t,del);
+  box.appendChild(d);
+ });
+
+ showQuizWord();
+}
+
+let quizCurrent=null;
+
+function showQuizWord(){
+ if(!words.length)return;
+ quizCurrent=words[Math.floor(Math.random()*words.length)];
+ $('quizWord').textContent='Tarjimasini toping: '+quizCurrent.word;
+ $('quizAnswer').value='';
+ $('quizStatus').textContent='';
+}
+
+$('nextWord').onclick=showQuizWord;
+
+$('checkWord').onclick=()=>{
+ if(!quizCurrent)return;
+ let answer=$('quizAnswer').value.trim().toLowerCase();
+ if(answer===quizCurrent.meaning.toLowerCase()){
+  status('quizStatus','Ajoyib! To‘g‘ri javob. ✅');
+ }else{
+  status('quizStatus','To‘g‘ri javob: '+quizCurrent.meaning);
+ }
+};
+
+// ESLATMALAR
+$('allowNotifications').onclick=async()=>{
+ if(!('Notification' in window)){
+  status('reminderStatus','Brauzer bildirishnomalarni qo‘llamaydi.',true);
+  return;
+ }
+ let p=await Notification.requestPermission();
+ status('reminderStatus',p==='granted'?'Bildirishnomalarga ruxsat berildi.':'Ruxsat berilmadi.');
+};
+
+$('addReminder').onclick=()=>{
+ let title=$('reminderTitle').value.trim();
+ let date=$('reminderDate').value;
+ let time=$('reminderTime').value;
+
+ if(!title||!date||!time){
+  status('reminderStatus','Barcha maydonlarni to‘ldiring.',true);
+  return;
+ }
+
+ let when=new Date(date+'T'+time);
+
+ if(when.getTime()<=Date.now()){
+  status('reminderStatus','Kelajakdagi vaqtni tanlang.',true);
+  return;
+ }
+
+ reminders.push({
+  id:genId(),
+  title,date,time,
+  notified:false
+ });
+
+ saveReminders();
+ $('reminderTitle').value='';
+ renderReminders();
+ status('reminderStatus','Eslatma saqlandi.');
+};
+
+function renderReminders(){
+ let box=$('reminderList');
+ if(!box)return;
+ box.replaceChildren();
+
+ reminders.forEach(r=>{
+  let d=document.createElement('div');
+  d.className='card';
+  d.textContent=r.title+' — '+r.date+' '+r.time;
+
+  let del=document.createElement('button');
+  del.className='secondary danger';
+  del.textContent='O‘chirish';
+  del.onclick=()=>{
+   reminders=reminders.filter(x=>x.id!==r.id);
+   saveReminders();
+   renderReminders();
+  };
+
+  d.appendChild(del);
+  box.appendChild(d);
+ });
+}
+
+function checkReminders(){
+ let now=Date.now();
+ let changed=false;
+
+ reminders.forEach(r=>{
+  let time=new Date(r.date+'T'+r.time).getTime();
+
+  if(!r.notified&&time<=now){
+   r.notified=true;
+   changed=true;
+
+   alert('⏰ Eslatma: '+r.title);
+
+   if('Notification' in window&&Notification.permission==='granted'){
+    new Notification('ALI AI eslatmasi',{body:r.title});
+   }
+  }
+ });
+
+ if(changed){
+  saveReminders();
+  renderReminders();
+ }
+}
+
+setInterval(checkReminders,10000);
+
+// QAYDLAR
+$('saveNote').onclick=()=>{
+ let title=$('noteTitle').value.trim();
+ let text=$('noteText').value.trim();
+
+ if(!title||!text){
+  status('noteStatus','Sarlavha va matn kiriting.',true);
+  return;
+ }
+
+ if(editingNote){
+  let n=notes.find(x=>x.id===editingNote);
+  if(n){n.title=title;n.text=text;n.updated=new Date().toISOString()}
+  editingNote=null;
+ }else{
+  notes.push({
+   id:genId(),
+   title,text,
+   created:new Date().toISOString()
+  });
+ }
+
+ saveNotes();
+ $('noteTitle').value='';
+ $('noteText').value='';
+ $('saveNote').textContent='Qaydni saqlash';
+ status('noteStatus','Qayd saqlandi.');
+ renderNotes();
+};
+
+function renderNotes(){
+ let box=$('noteList');
+ if(!box)return;
+ box.replaceChildren();
+
+ if(!notes.length){
+  box.textContent='Qaydlar mavjud emas.';
+  return;
+ }
+
+ notes.forEach(n=>{
+  let d=document.createElement('div');
+  d.className='card';
+
+  let h=document.createElement('h3');
+  h.textContent=n.title;
+
+  let p=document.createElement('p');
+  p.style.whiteSpace='pre-wrap';
+  p.textContent=n.text;
+
+  let edit=document.createElement('button');
+  edit.className='secondary';
+  edit.textContent='Tahrirlash';
+  edit.onclick=()=>{
+   editingNote=n.id;
+   $('noteTitle').value=n.title;
+   $('noteText').value=n.text;
+   $('saveNote').textContent='O‘zgarishni saqlash';
+   switchTab('notes');
+  };
+
+  let del=document.createElement('button');
+  del.className='secondary danger';
+  del.textContent='O‘chirish';
+  del.onclick=()=>{
+   notes=notes.filter(x=>x.id!==n.id);
+   saveNotes();
+   renderNotes();
+  };
+
+  d.append(h,p,edit,del);
+  box.appendChild(d);
+ });
+}
+
+// PROMO
+$('activatePromo').onclick=()=>{
+ let u=activeUser();
+ if(!u){status('promoStatus','Avval akkauntga kiring.',true);return}
+
+ let code=$('promoInput').value.trim().toUpperCase();
+ let p=promos.find(x=>x.code===code);
+
+ if(!p||p.left<=0){
+  status('promoStatus','Promo kod noto‘g‘ri yoki tugagan.',true);
+  return;
+ }
+
+ if(p.used.includes(u.id)){
+  status('promoStatus','Bu kodni avval ishlatgansiz.',true);
+  return;
+ }
+
+ p.used.push(u.id);
+ p.left--;
+ u.credits+=p.amount;
+
+ savePromos();
+ saveUsers();
+ refresh();
+
+ $('promoInput').value='';
+ status('promoStatus',p.amount+' ⚡ hisobingizga qo‘shildi.');
+};
+
+// AKKAUNT
+$('register').onclick=async()=>{
+ let name=$('regName').value.trim();
+ let email=$('regEmail').value.trim().toLowerCase();
+ let pass=$('regPass').value;
+
+ if(!name||!email||pass.length<6){
+  status('accountStatus','Ma’lumotlarni to‘g‘ri kiriting (parol kamida 6 belgi).',true);
+  return;
+ }
+
+ if(users.some(u=>u.email===email)){
+  status('accountStatus','Bu email mavjud.',true);
+  return;
+ }
+
+ let u={
+  id:genId(),
+  name,email,
+  passHash:await hash(pass),
+  credits:20,
+  blocked:false,
+  daily:new Date().toLocaleDateString('en-CA')
+ };
+
+ users.push(u);
+ saveUsers();
+ currentUser={id:u.id};
+ saveSession();
+ refresh();
+ status('accountStatus','Akkaunt yaratildi. 20 ⚡ berildi.');
+};
+
+$('login').onclick=async()=>{
+ let email=$('loginEmail').value.trim().toLowerCase();
+ let pass=$('loginPass').value;
+
+ let u=users.find(x=>x.email===email);
+
+ if(!u||u.passHash!==await hash(pass)){
+  status('accountStatus','Email yoki parol noto‘g‘ri.',true);
+  return;
+ }
+
+ if(u.blocked){
+  status('accountStatus','Akkaunt bloklangan.',true);
+  return;
+ }
+
+ currentUser={id:u.id};
+ saveSession();
+
+ let today=new Date().toLocaleDateString('en-CA');
+
+ if(u.daily!==today){
+  u.credits+=20;
+  u.daily=today;
+  saveUsers();
+ }
+
+ refresh();
+ status('accountStatus','Xush kelibsiz!');
+};
+
+$('logout').onclick=()=>{
+ currentUser=null;
+ saveSession();
+ refresh();
+ status('accountStatus','Akkauntdan chiqildi.');
+};
+
+$('deleteMyAccount').onclick=()=>{
+ let u=activeUser();
+ if(!u)return;
+ if(!confirm('Akkauntingizni butunlay o‘chirmoqchimisiz? Barcha chaqmoqlaringiz o‘chib ketadi!'))return;
+ users=users.filter(x=>x.id!==u.id);
+ saveUsers();
+ currentUser=null;
+ saveSession();
+ refresh();
+ status('accountStatus','Akkauntingiz butunlay o‘chirildi.');
+};
+
+// ADMIN
+$('adminLogin').onclick=()=>{
+ if($('adminPin').value!==ADMIN_CODE){
+  status('adminStatus','Admin kodi noto‘g‘ri.',true);
+  return;
+ }
+
+ adminOn=true;
+ $('adminArea').classList.remove('hidden');
+ $('adminPin').value='';
+ renderAdmin();
+ status('adminStatus','Admin panel ochildi.');
+};
+
+$('adminExit').onclick=()=>{
+ adminOn=false;
+ $('adminArea').classList.add('hidden');
+};
+
+$('createPromo').onclick=()=>{
+ let code=$('newPromo').value.trim().toUpperCase();
+ let amount=Number($('promoAmount').value);
+ let uses=Number($('promoUses').value);
+
+ if(!code||amount<1||uses<1||
+    !Number.isInteger(amount)||!Number.isInteger(uses)){
+  alert('Promo ma’lumotlarini tekshiring.');
+  return;
+ }
+
+ if(promos.some(p=>p.code===code)){
+  alert('Bu promo mavjud.');
+  return;
+ }
+
+ promos.push({
+  code,amount,left:uses,used:[]
+ });
+
+ savePromos();
+ renderAdmin();
+ alert('Promo yaratildi.');
+};
+
+function renderAdmin(){
+ let box=$('usersList');
+ box.replaceChildren();
+
+ if(!users.length){
+  box.textContent='Hozircha foydalanuvchilar yo‘q.';
+ }
+
+ users.forEach(u=>{
+  let d=document.createElement('div');
+  d.className='card';
+
+  let info=document.createElement('p');
+  info.textContent=u.name+' | '+u.email+' | '+u.credits+' ⚡';
+
+  let amount=document.createElement('input');
+  amount.type='number';
+  amount.placeholder='Qo‘shiladigan chaqmoq';
+
+  let add=document.createElement('button');
+  add.className='secondary';
+  add.textContent='Chaqmoq qo‘shish';
+  add.onclick=()=>{
+   let n=Number(amount.value);
+   if(n<=0)return;
+   u.credits+=n;
+   saveUsers();
+   refresh();
+  };
+
+  let block=document.createElement('button');
+  block.className='secondary';
+  block.textContent=u.blocked?'Blokdan chiqarish':'Bloklash';
+  block.onclick=()=>{
+   u.blocked=!u.blocked;
+   saveUsers();
+   renderAdmin();
+  };
+
+  let delUser=document.createElement('button');
+  delUser.className='secondary danger';
+  delUser.textContent='O‘chirish';
+  delUser.onclick=()=>{
+   if(!confirm(u.name+' akkauntini o‘chirasizmi?'))return;
+   users=users.filter(x=>x.id!==u.id);
+   if(currentUser && currentUser.id===u.id){
+    currentUser=null;
+    saveSession();
+   }
+   saveUsers();
+   refresh();
+  };
+
+  d.append(info,amount,add,block,delUser);
+  box.appendChild(d);
+ });
+
+ let pb=$('adminPromos');
+ pb.replaceChildren();
+
+ promos.forEach(p=>{
+  let d=document.createElement('div');
+  d.className='card';
+  d.textContent=p.code+' — '+p.amount+' ⚡ | Qolgan: '+p.left;
+  pb.appendChild(d);
+ });
+}
+
+// DASTURNI ISHGA TUSHIRISH
+refresh();
+</script>
+</body>
+</html>
